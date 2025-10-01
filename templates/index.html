@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Detector de Perro o Gato - ¡Sube tu Imagen!</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-paw"></i> Detector de Perro o Gato</h1>
+    </header>
+
+    <main class="detector-container">
+        <section class="upload-section">
+            <p>¡Sube una imagen y te diré si es un perro o un gato!</p>
+            
+            <form method="POST" enctype="multipart/form-data" id="upload-form">
+                <div class="file-input-group">
+                    <label for="file-upload" class="file-label">
+                        <i class="fas fa-upload"></i> Seleccionar Imagen
+                    </label>
+                    <input type="file" name="file" id="file-upload" accept="image/*" required hidden />
+                    <span id="file-name">Ningún archivo seleccionado</span>
+                </div>
+                
+                <button type="submit" id="detect-button" disabled>
+                    <i class="fas fa-search"></i> Detectar
+                </button>
+            </form>
+
+            <div id="image-preview-container" class="preview-container" style="display: none;">
+                <h3>Vista Previa:</h3>
+                <img id="image-preview" src="#" alt="Vista previa de la imagen subida" />
+            </div>
+        </section>
+
+        <section class="results-section">
+            <h2>Resultados</h2>
+
+            {% if image_url %}
+            <div class="chat-message user-message">
+                <div class="message-header"><strong><i class="fas fa-user"></i> Tú:</strong></div>
+                <div class="image-result">
+                    <img src="{{ image_url }}" alt="Imagen subida" class="uploaded-image-result" />
+                </div>
+            </div>
+            {% endif %}
+
+            {% if prediction %}
+            <div class="chat-message bot-message">
+                <div class="message-header"><strong><i class="fas fa-robot"></i> Detector:</strong></div>
+                <p>{{ prediction }}</p>
+            </div>
+            {% endif %}
+
+            {% if not image_url and not prediction %}
+            <div class="initial-message">
+                <p>Esperando tu primera imagen...</p>
+            </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const fileUpload = document.getElementById('file-upload');
+            const fileNameSpan = document.getElementById('file-name');
+            const imagePreview = document.getElementById('image-preview');
+            const previewContainer = document.getElementById('image-preview-container');
+            const detectButton = document.getElementById('detect-button');
+
+            fileUpload.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    // Actualizar nombre del archivo
+                    fileNameSpan.textContent = this.files[0].name;
+                    detectButton.disabled = false;
+
+                    // Mostrar vista previa
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        imagePreview.src = e.target.result;
+                        previewContainer.style.display = 'block';
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                } else {
+                    // Si no hay archivo
+                    fileNameSpan.textContent = 'Ningún archivo seleccionado';
+                    imagePreview.src = '#';
+                    previewContainer.style.display = 'none';
+                    detectButton.disabled = true;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
